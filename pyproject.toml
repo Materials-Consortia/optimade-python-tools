@@ -71,7 +71,7 @@ server = [
 ]
 
 # Client minded
-aiida = ["aiida-core~=2.1, != 2.7.1"]
+aiida = ["aiida-core>=2.9,<3"]
 
 http-client = [
     "httpx2 ~= 2.4",
