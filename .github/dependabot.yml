@@ -24,6 +24,10 @@ updates:
   ignore:
   - dependency-name: "elasticsearch*"
     versions: [ ">=8" ]
+  # aiida-core (latest 2.9.4) requires click<8.3; letting click move forces
+  # the resolver back to aiida-core 2.6.3, which breaks `verdi setup` in CI
+  - dependency-name: "click"
+    versions: [ ">=8.3" ]
 - package-ecosystem: gitsubmodule
   directory: "/"
   schedule:
