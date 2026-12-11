@@ -8,11 +8,12 @@ from fastapi.responses import JSONResponse
 from starlette.datastructures import URL as StarletteURL
 
 from optimade import __api_version__
-from optimade.exceptions import BadRequest, InternalServerError
+from optimade.exceptions import BadRequest, InternalServerError, NotImplementedResponse
 from optimade.models import EntryResource, ResponseMeta, ToplevelLinks
 from optimade.server.config import ServerConfig
 from optimade.server.entry_collections import EntryCollection
 from optimade.server.query_params import EntryListingQueryParams, SingleEntryQueryParams
+from optimade.server.slicing import parse_dimension_slices, slice_entry
 from optimade.utils import PROVIDER_LIST_URLS, get_providers, mongo_id_for_database
 
 __all__ = (
@@ -324,6 +325,19 @@ def get_single_entry(
     base_resource_mapper = request.app.state.base_resource_mapper
 
     params.check_params(request.query_params, base_resource_mapper)
+    list_axes = collection.resource_mapper.LIST_AXES
+    slices = parse_dimension_slices(params.dimension_slices)
+    if slices and not list_axes:
+        raise NotImplementedResponse(
+            detail=f"`dimension_slices` is not supported for {collection.resource_mapper.ENDPOINT}."
+        )
+    unknown_dimensions = sorted(
+        set(slices) - {name for axes in list_axes.values() for name in axes}
+    )
+    if unknown_dimensions:
+        raise BadRequest(
+            detail=f"`dimension_slices` names unknown dimension(s) {unknown_dimensions}."
+        )
     params.filter = f'id="{entry_id}"'  # type: ignore[attr-defined]
     (
         results,
@@ -350,6 +364,9 @@ def get_single_entry(
 
     if results is not None and (fields or include_fields):
         results = handle_response_fields(results, fields, include_fields)[0]  # type: ignore[assignment]
+
+    if results is not None and list_axes:
+        slice_entry(results, list_axes, slices)  # type: ignore[arg-type]
 
     return {
         "links": links,

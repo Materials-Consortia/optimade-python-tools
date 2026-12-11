@@ -25,6 +25,11 @@ router = APIRouter(redirect_slashes=True)
 )
 def get_info(request: Request) -> InfoResponse:
     config = request.app.state.config
+    entry_types = [
+        entry
+        for entry in ENTRY_INFO_SCHEMAS
+        if entry in request.app.state.entry_collections
+    ]
 
     @functools.lru_cache(maxsize=1)
     def _generate_info_response() -> BaseInfoResource:
@@ -42,8 +47,8 @@ def get_info(request: Request) -> InfoResponse:
                     }
                 ],
                 formats=["json"],
-                available_endpoints=["info", "links"] + list(ENTRY_INFO_SCHEMAS.keys()),
-                entry_types_by_format={"json": list(ENTRY_INFO_SCHEMAS.keys())},
+                available_endpoints=["info", "links"] + entry_types,
+                entry_types_by_format={"json": entry_types},
                 is_index=False,
                 license=Link(href=config.license) if config.license else None,
                 available_licenses=[str(config.license).split("/")[-1]]
@@ -74,6 +79,7 @@ def get_info(request: Request) -> InfoResponse:
 )
 def get_entry_info(request: Request, entry: str) -> EntryInfoResponse:
     config = request.app.state.config
+    entry_collections = request.app.state.entry_collections
 
     @functools.lru_cache(maxsize=len(ENTRY_INFO_SCHEMAS))
     def _generate_entry_info_response(entry: str) -> EntryInfoResource:
@@ -84,7 +90,9 @@ def get_entry_info(request: Request, entry: str) -> EntryInfoResponse:
                 `"structures"`. Must be a key in `ENTRY_INFO_SCHEMAS`.
 
         """
-        valid_entry_info_endpoints = ENTRY_INFO_SCHEMAS.keys()
+        valid_entry_info_endpoints = [
+            endpoint for endpoint in ENTRY_INFO_SCHEMAS if endpoint in entry_collections
+        ]
         if entry not in valid_entry_info_endpoints:
             raise StarletteHTTPException(
                 status_code=404,

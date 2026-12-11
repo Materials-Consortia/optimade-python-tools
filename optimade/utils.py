@@ -90,6 +90,9 @@ def insert_from_jsonl(
                 if id is None or _type == "info":
                     # assume this is an info endpoint for pre-1.2
                     continue
+                if _type not in entry_collections:
+                    # e.g., an entry type that is not enabled in the config
+                    continue
 
                 inp_data = entry["attributes"]
                 inp_data["id"] = id

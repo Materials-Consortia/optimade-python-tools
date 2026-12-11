@@ -28,6 +28,7 @@ from optimade.server.routers import (
     links,
     references,
     structures,
+    trajectories,
     versions,
 )
 from optimade.server.routers.utils import BASE_URL_PREFIXES, JSONAPIResponse
@@ -36,23 +37,31 @@ MAIN_ENDPOINTS = [info, links, references, structures, files, landing]
 INDEX_ENDPOINTS = [index_info, links]
 
 
-def add_major_version_base_url(app: FastAPI, index: bool = False):
+def add_major_version_base_url(
+    app: FastAPI, index: bool = False, endpoints: list | None = None
+):
     """Add mandatory vMajor endpoints, i.e. all except /versions."""
-    for endpoint in INDEX_ENDPOINTS if index else MAIN_ENDPOINTS:
+    if endpoints is None:
+        endpoints = INDEX_ENDPOINTS if index else MAIN_ENDPOINTS
+    for endpoint in endpoints:
         app.include_router(
             endpoint.router, prefix=BASE_URL_PREFIXES["major"], include_in_schema=False
         )
 
 
-def add_optional_versioned_base_urls(app: FastAPI, index: bool = False):
+def add_optional_versioned_base_urls(
+    app: FastAPI, index: bool = False, endpoints: list | None = None
+):
     """Add the following OPTIONAL prefixes/base URLs to server:
     ```
         /vMajor.Minor
         /vMajor.Minor.Patch
     ```
     """
+    if endpoints is None:
+        endpoints = INDEX_ENDPOINTS if index else MAIN_ENDPOINTS
     for version in ("minor", "patch"):
-        for endpoint in INDEX_ENDPOINTS if index else MAIN_ENDPOINTS:
+        for endpoint in endpoints:
             app.include_router(
                 endpoint.router,
                 prefix=BASE_URL_PREFIXES[version],
@@ -293,13 +302,15 @@ def create_app(
         app.add_exception_handler(exception, handler)
 
     # Add various endpoints to unversioned URL
-    endpoints = INDEX_ENDPOINTS if index else MAIN_ENDPOINTS
-    endpoints += [versions]
+    endpoints = list(INDEX_ENDPOINTS if index else MAIN_ENDPOINTS)
+    if not index and config.enable_trajectories:
+        endpoints.append(trajectories)
+    endpoints.append(versions)
     for endpoint in endpoints:
         app.include_router(endpoint.router)
 
     # add the versioned endpoints
-    add_major_version_base_url(app, index=index)
-    add_optional_versioned_base_urls(app, index=index)
+    add_major_version_base_url(app, index=index, endpoints=endpoints)
+    add_optional_versioned_base_urls(app, index=index, endpoints=endpoints)
 
     return app

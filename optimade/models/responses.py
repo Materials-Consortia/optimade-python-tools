@@ -11,6 +11,7 @@ from optimade.models.links import LinksResource
 from optimade.models.optimade_json import OptimadeError, ResponseMeta, Success
 from optimade.models.references import ReferenceResource
 from optimade.models.structures import StructureResource
+from optimade.models.trajectories import TrajectoryResource
 from optimade.models.utils import StrictField
 
 __all__ = (
@@ -27,6 +28,8 @@ __all__ = (
     "FileResponseMany",
     "ReferenceResponseOne",
     "ReferenceResponseMany",
+    "TrajectoryResponseOne",
+    "TrajectoryResponseMany",
 )
 
 
@@ -176,6 +179,27 @@ class ReferenceResponseMany(EntryResponseMany):
         list[ReferenceResource] | list[dict[str, Any]],
         StrictField(
             description="List of unique OPTIMADE references entry resource objects.",
+            uniqueItems=True,
+            union_mode="left_to_right",
+        ),
+    ]
+
+
+class TrajectoryResponseOne(EntryResponseOne):
+    data: Annotated[
+        TrajectoryResource | dict[str, Any] | None,
+        StrictField(
+            description="A single trajectories entry resource.",
+            union_mode="left_to_right",
+        ),
+    ]
+
+
+class TrajectoryResponseMany(EntryResponseMany):
+    data: Annotated[
+        list[TrajectoryResource] | list[dict[str, Any]],
+        StrictField(
+            description="List of unique OPTIMADE trajectories entry resource objects.",
             uniqueItems=True,
             union_mode="left_to_right",
         ),
