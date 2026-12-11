@@ -10,6 +10,7 @@ from optimade.models import (
     FileResource,
     ReferenceResource,
     StructureResource,
+    TrajectoryResource,
 )
 from optimade.models.types import NoneType, _get_origin_type
 from optimade.server.config import ServerConfig
@@ -33,8 +34,10 @@ ENTRY_INFO_SCHEMAS: dict[str, type[EntryResource]] = {
     "structures": StructureResource,
     "references": ReferenceResource,
     "files": FileResource,
+    "trajectories": TrajectoryResource,
 }
-"""This dictionary is used to define the `/info/<entry_type>` endpoints."""
+"""This dictionary is used to define the `/info/<entry_type>` endpoints. Only the
+entry types the server has a collection for are served."""
 
 try:
     """The possible errors list contains FastAPI/starlette exception objects

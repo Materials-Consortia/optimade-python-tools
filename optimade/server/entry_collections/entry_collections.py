@@ -542,6 +542,7 @@ from optimade.models import (
     LinksResource,
     ReferenceResource,
     StructureResource,
+    TrajectoryResource,
 )
 from optimade.server.config import ServerConfig
 from optimade.server.mappers import (
@@ -549,11 +550,12 @@ from optimade.server.mappers import (
     LinksMapper,
     ReferenceMapper,
     StructureMapper,
+    TrajectoryMapper,
 )
 
 
 def create_entry_collections(config: ServerConfig):
-    return {
+    collections = {
         "links": create_collection(
             name=config.links_collection,
             resource_cls=LinksResource,
@@ -579,3 +581,11 @@ def create_entry_collections(config: ServerConfig):
             config=config,
         ),
     }
+    if config.enable_trajectories:
+        collections["trajectories"] = create_collection(
+            name=config.trajectories_collection,
+            resource_cls=TrajectoryResource,
+            resource_mapper=TrajectoryMapper(config),
+            config=config,
+        )
+    return collections

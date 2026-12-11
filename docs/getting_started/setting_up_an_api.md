@@ -164,6 +164,36 @@ A minimal `files` entry needs an `id` plus the attributes defined by [`FileResou
     The `url` can point anywhere the file is hosted — object storage, a static file server, a CDN, a reverse proxy in front of this API etc., as long as a client can retrieve the bytes directly from it.
 
 
+## Serving the `trajectories` endpoint (experimental)
+
+The `trajectories` entry type (OPTIMADE v1.3) describes an ordered sequence of structures, its frames.
+It is disabled by default and enabled with the [`enable_trajectories`][optimade.server.config.ServerConfig.enable_trajectories] option; the collection name defaults to `trajectories`, configurable via [`trajectories_collection`][optimade.server.config.ServerConfig.trajectories_collection].
+
+Each entry holds `nframes` plus the structures properties of [`TrajectoryResourceAttributes`](../api_reference/models/trajectories.md#optimade.models.trajectories.TrajectoryResourceAttributes), each with one item per frame:
+
+```json
+{
+  "id": "traj_1",
+  "type": "trajectories",
+  "attributes": {
+    "last_modified": "2026-12-11T00:00:00Z",
+    "nframes": 2,
+    "structure_features": [[], []],
+    "species_at_sites": [["Si", "Si"], ["Si", "Si"]],
+    "cartesian_site_positions": [
+      [[0.0, 0.0, 0.0], [1.36, 1.36, 1.36]],
+      [[0.0, 0.0, 0.1], [1.36, 1.36, 1.46]]
+    ]
+  }
+}
+```
+
+A single trajectory can be sliced with the `dimension_slices` query parameter, e.g., `/trajectories/traj_1?dimension_slices=dim_frames[0:10:2],dim_sites[0:0:]`.
+The server reads the whole entry from the database and cuts the lists in memory, so this is suited to trajectories of moderate size.
+Each list property in the response is described by `meta.property_metadata.<property>.list_axes`.
+The other entry types respond to `dimension_slices` with `501 Not Implemented`.
+
+
 ## Validating your implementation
 
 With the database collections, mappers, aliases and provider configured, you can try running the web server (with e.g., `uvicorn optimade.server.main:app`, if your app is in the same file as the reference server) and validating it as an OPTIMADE API, following the [validation guide](../concepts/validation.md).

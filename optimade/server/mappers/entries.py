@@ -23,6 +23,9 @@ class BaseResourceMapper:
     ENTRY_RESOURCE_CLASS: type["EntryResource"] = EntryResource
     RELATIONSHIP_ENTRY_TYPES: set[str] = {"references", "structures", "files"}
     TOP_LEVEL_NON_ATTRIBUTES_FIELDS: set[str] = {"id", "type", "relationships", "links"}
+    LIST_AXES: dict[str, tuple[str, ...]] = {}
+    """The dimension names of each list property that `dimension_slices` can
+    slice, outermost first. Entry types without any reject the parameter."""
 
     def __init__(self, config: ServerConfig | None = None):
         """

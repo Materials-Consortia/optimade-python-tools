@@ -8,6 +8,7 @@ def test_get_attribute_fields():
         LinksResourceAttributes,
         ReferenceResourceAttributes,
         StructureResourceAttributes,
+        TrajectoryResourceAttributes,
     )
     from optimade.server.config import ServerConfig
     from optimade.server.entry_collections import create_entry_collections
@@ -21,6 +22,7 @@ def test_get_attribute_fields():
         "references": ReferenceResourceAttributes,
         "structures": StructureResourceAttributes,
         "files": FileResourceAttributes,
+        "trajectories": TrajectoryResourceAttributes,
     }
 
     # Make sure we're hitting all collections

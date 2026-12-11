@@ -9,6 +9,7 @@ data_paths = {
     "references": "test_references.json",
     "links": "test_links.json",
     "files": "test_files.json",
+    "trajectories": "test_trajectories.json",
     "providers": "providers.json",
 }
 

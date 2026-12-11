@@ -323,6 +323,13 @@ class SingleEntryQueryParams(BaseQueryParams):
             where MAJOR is a major version and MINOR is a minor version of the API.
             For example, if a client appends `api_hint=v1.0` to the query string, the hint provided is for major version 1 and minor version 0.
 
+        dimension_slices (str): A comma-separated list of slice specifications `<dimension name>[<start>:<stop>:<step>]`,
+            requesting only parts of list properties (OPTIMADE v1.3).
+            Start and stop are 0-based and inclusive; each component may be omitted, but both colons are required.
+            Entry types that cannot slice their properties respond with `501 Not Implemented`.
+
+            **Example**: `http://example.com/v1/trajectories/id_12345?dimension_slices=dim_frames[:999:10],dim_sites[30:70:]`
+
     """
 
     def __init__(
@@ -360,9 +367,16 @@ class SingleEntryQueryParams(BaseQueryParams):
                 pattern=r"(v[0-9]+(\.[0-9]+)?)?",
             ),
         ] = "",
+        dimension_slices: Annotated[
+            str,
+            Query(
+                description="A comma-separated list of slice specifications `<dimension name>[<start>:<stop>:<step>]`, requesting only parts of list properties (OPTIMADE v1.3).\nStart and stop are 0-based and inclusive; each component may be omitted, but both colons are required.\nEntry types that cannot slice their properties respond with `501 Not Implemented`.\nExample: `http://example.com/v1/trajectories/id_12345?dimension_slices=dim_frames[:999:10],dim_sites[30:70:]`",
+            ),
+        ] = "",
     ):
         self.response_format = response_format
         self.email_address = email_address
         self.response_fields = response_fields
         self.include = include
         self.api_hint = api_hint
+        self.dimension_slices = dimension_slices
