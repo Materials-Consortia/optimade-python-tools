@@ -1,16 +1,10 @@
 """Make sure filters are handled correctly"""
 
-import pytest
-
 from optimade.server.config import ServerConfig, SupportedBackend
 
 CONFIG = ServerConfig()
 
 
-@pytest.mark.xfail(
-    CONFIG.database_backend == SupportedBackend.ELASTIC,
-    reason="Elasticsearch does not support queries on custom fields without configuration.",
-)
 def test_custom_field(check_response):
     request = '/structures?filter=_exmpl_chemsys="Ac"'
     expected_ids = ["mpf_1"]
@@ -77,10 +71,7 @@ def test_page_limit_max(check_error_response):
 
 def test_value_list_operator(check_error_response):
     request = "/structures?filter=dimension_types HAS < 1"
-    if CONFIG.database_backend == SupportedBackend.ELASTIC:
-        expected_detail = "Unrecognised operation HAS <."
-    else:
-        expected_detail = "set_op_rhs not implemented for use with OPERATOR. Given: [Token('HAS', 'HAS'), Token('OPERATOR', '<'), 1]"
+    expected_detail = "set_op_rhs not implemented for use with OPERATOR. Given: [Token('HAS', 'HAS'), Token('OPERATOR', '<'), 1]"
     check_error_response(
         request,
         expected_status=501,
@@ -91,15 +82,12 @@ def test_value_list_operator(check_error_response):
 
 def test_has_any_operator(check_response, check_error_response):
     request = "/structures?filter=dimension_types HAS ANY > 1"
-    if CONFIG.database_backend == SupportedBackend.ELASTIC:
-        check_response(request, [])
-    else:
-        check_error_response(
-            request,
-            expected_status=501,
-            expected_title="NotImplementedError",
-            expected_detail="OPERATOR > inside value_list [Token('OPERATOR', '>'), 1] not implemented.",
-        )
+    check_error_response(
+        request,
+        expected_status=501,
+        expected_title="NotImplementedError",
+        expected_detail="OPERATOR > inside value_list [Token('OPERATOR', '>'), 1] not implemented.",
+    )
 
 
 def test_list_has_all(check_response):
@@ -147,21 +135,9 @@ def test_list_length_comparisons_aliased(check_response, check_error_response):
 
     request = "/structures?filter=nsites LENGTH > 43"
     expected_ids = []
-    if CONFIG.database_backend == SupportedBackend.ELASTIC:
-        check_error_response(
-            request,
-            expected_status=501,
-            expected_title="NotImplementedError",
-            expected_detail="LENGTH is not supported for 'nsites'",
-        )
-    else:
-        check_response(request, expected_ids)
+    check_response(request, expected_ids)
 
 
-@pytest.mark.xfail(
-    CONFIG.database_backend == SupportedBackend.ELASTIC,
-    reason="Elasticsearch does not support length queries on fields with no defined length alias.",
-)
 def test_list_length_comparisons_unaliased(check_response, check_error_response):
     """Test whether list length comparisons work on fields that have no
     defined length aliases.
@@ -181,10 +157,6 @@ def test_list_length_comparisons_unaliased(check_response, check_error_response)
     )
 
 
-@pytest.mark.xfail(
-    CONFIG.database_backend == SupportedBackend.ELASTIC,
-    reason="Elasticsearch does not support HAS ONLY queries.",
-)
 def test_list_has_only(check_response):
     """Test HAS ONLY query on elements."""
     request = '/structures?filter=elements HAS ONLY "Ac", "Mg"'
@@ -406,14 +378,6 @@ def test_behaviour_not(check_response, client, check_error_response):
         '/structures?filter=NOT(references.id HAS ALL "dummy/2019", "dijkstra1968")'
     )
     expected_ids = ["mpf_1", "mpf_2", "mpf_3", "mpf_3819"]
-    if CONFIG.database_backend == SupportedBackend.ELASTIC:
-        check_error_response(
-            request,
-            expected_status=501,
-            expected_title="NotImplementedError",
-            expected_detail="Unable to filter on relationships with type 'references'",
-        )
-        pytest.xfail("Elasticsearch backend does not support relationship filtering.")
     check_response(request, expected_ids)
 
     request = '/structures?filter=NOT(elements HAS ALL "Ag", "N")'
@@ -498,14 +462,6 @@ def test_brackets(check_response):
 def test_filter_on_relationships(check_response, check_error_response):
     request = '/structures?filter=references.id HAS "dummy/2019"'
     expected_ids = ["mpf_3819"]
-    if CONFIG.database_backend == SupportedBackend.ELASTIC:
-        check_error_response(
-            request,
-            expected_status=501,
-            expected_title="NotImplementedError",
-            expected_detail="Unable to filter on relationships with type 'references'",
-        )
-        pytest.xfail("Elasticsearch backend does not support relationship filtering.")
     check_response(request, expected_ids)
 
     request = '/structures?filter=references.id HAS ANY "dummy/2019", "dijkstra1968"'

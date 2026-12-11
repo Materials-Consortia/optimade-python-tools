@@ -61,7 +61,6 @@ class LogLevel(Enum):
 class SupportedBackend(Enum):
     """Enumeration of supported database backends
 
-    - `elastic`: [Elasticsearch](https://www.elastic.co/).
     - `mongodb`: [MongoDB](https://www.mongodb.com/).
     - `mongomock`: Also MongoDB, but instead of using the
         [`pymongo`](https://pymongo.readthedocs.io/) driver to connect to a live Mongo
@@ -71,7 +70,6 @@ class SupportedBackend(Enum):
 
     """
 
-    ELASTIC = "elastic"
     MONGODB = "mongodb"
     MONGOMOCK = "mongomock"
 
@@ -236,13 +234,6 @@ class ServerConfig(BaseSettings):
             description="Which database backend to use out of the supported backends.",
         ),
     ] = SupportedBackend.MONGOMOCK
-
-    elastic_hosts: Annotated[
-        str | list[str] | dict[str, Any] | list[dict[str, Any]] | None,
-        Field(
-            description="Host settings to pass through to the `Elasticsearch` class."
-        ),
-    ] = None
 
     mongo_count_timeout: Annotated[
         float,

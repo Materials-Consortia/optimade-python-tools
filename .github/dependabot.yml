@@ -21,9 +21,6 @@ updates:
     python-security:
       applies-to: security-updates
       dependency-type: production
-  ignore:
-  - dependency-name: "elasticsearch*"
-    versions: [ ">=8" ]
 - package-ecosystem: gitsubmodule
   directory: "/"
   schedule:

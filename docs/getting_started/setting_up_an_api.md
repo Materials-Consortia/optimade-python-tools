@@ -18,7 +18,6 @@ These notes will now assume that you have a MongoDB instance running and you hav
 If you disable inserting test data (with the [`"insert_test_data": false`][optimade.server.config.ServerConfig.insert_test_data] configuration option), you can test your API/database connection by running the web server with `uvicorn optimade.server.main:app --port 5000` and visiting the (hopefully empty) structures endpoint at `localhost:5000/v1/structures` (or your chosen base URL).
 
 !!! note
-    As of version v0.16, the other supported database backend is Elasticsearch.
     If you are interested in using another backend, or would like it to be supported in the `optimade` package, please raise an issue on [GitHub](https://github.com/Materials-Consortia/optimade-python-tools/issues/new) and visit the notes on implementing new [filter transformers](../concepts/filtering.md#developing-new-filter-transformers).
 
 ## Mapping non-OPTIMADE data
