@@ -83,10 +83,7 @@ def insert_main_data(
             logger.debug("Loading test %s...", endpoint_name)
 
             endpoint_collection.insert(getattr(data, endpoint_name, []))
-            if (
-                config.database_backend.value in ("mongomock", "mongodb")
-                and endpoint_name == "links"
-            ):
+            if endpoint_name == "links":
                 logger.debug(
                     "Adding Materials-Consortia providers to links from optimade.org"
                 )
@@ -163,25 +160,16 @@ def insert_index_data(
 
     links_coll.insert(bson.json_util.loads(bson.json_util.dumps(processed)))
 
-    if config.database_backend.value in ("mongodb", "mongomock"):
-        logger.debug(
-            "Adding Materials-Consortia providers to links from optimade.org..."
+    logger.debug("Adding Materials-Consortia providers to links from optimade.org...")
+    providers = get_providers(add_mongo_id=True)
+    for doc in providers:
+        links_coll.collection.replace_one(  # type: ignore[attr-defined]
+            filter={"_id": ObjectId(doc["_id"]["$oid"])},
+            replacement=bson.json_util.loads(bson.json_util.dumps(doc)),
+            upsert=True,
         )
-        providers = get_providers(add_mongo_id=True)
-        for doc in providers:
-            links_coll.collection.replace_one(  # type: ignore[attr-defined]
-                filter={"_id": ObjectId(doc["_id"]["$oid"])},
-                replacement=bson.json_util.loads(bson.json_util.dumps(doc)),
-                upsert=True,
-            )
 
-        logger.debug("Done inserting index links!")
-
-    else:
-        logger.warning(
-            "Not inserting test data for index meta-database for backend %s",
-            config.database_backend.value,
-        )
+    logger.debug("Done inserting index links!")
 
 
 def create_app(
