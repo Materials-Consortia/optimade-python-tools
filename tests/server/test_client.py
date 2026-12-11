@@ -10,7 +10,6 @@ import pytest
 import requests
 
 from optimade.client.cli import _get
-from optimade.server.config import ServerConfig, SupportedBackend
 
 try:
     from optimade.client import OptimadeClient as OptimadeTestClient
@@ -30,8 +29,6 @@ TEST_URLS = [
     "https://optimade.fly.dev",
 ]
 TEST_URL = TEST_URLS[0]
-
-CONFIG = ServerConfig()
 
 
 @pytest.mark.parametrize(
@@ -222,10 +219,6 @@ def test_client_url_encoding():
     }
 
 
-@pytest.mark.xfail(
-    CONFIG.database_backend == SupportedBackend.ELASTIC,
-    reason="Elasticsearch implementation does not support nested provider fields.",
-)
 @pytest.mark.parametrize("use_async", [True, False])
 def test_client_awkward_nested_provider_field(
     async_http_client, http_client, use_async

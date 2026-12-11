@@ -39,7 +39,7 @@ The dependencies of this package can be found in `pyproject.toml` with their lat
 By default, a minimal set of requirements are installed to work with the filter language and the `pydantic` models.
 The optional dependency `server` extra (i.e. `uv sync --extra server`) is sufficient to run a `uvicorn` server using the `mongomock` backend (or MongoDB with `pymongo`, if present).
 The suite of development tools lives in the [dependency group](https://packaging.python.org/en/latest/specifications/dependency-groups/) `dev` (i.e. `uv sync --group dev`), which also pulls in the `testing` and `docs` extras.
-There are additionally two backend-specific extras, `elastic` and `mongo`, as well as the `all` extra, which installs all runtime dependencies.
+There is additionally a backend-specific extra, `mongo`, as well as the `all` extra, which installs all runtime dependencies.
 All contributed Python code must pass the [`ruff`](https://docs.astral.sh/ruff/) formatter and linter that are run automatically on all PRs.
 
 ```sh
@@ -99,22 +99,13 @@ will run the index meta-database server at <http://localhost:5001/v1>.
 In order to run the test suite for a specific backend, the
 `OPTIMADE_DATABASE_BACKEND` [environment variable (or config
 option)](https://www.optimade.org/optimade-python-tools/latest/configuration/) can be
-set to one of `'mongodb'`, `'mongomock'` or `'elastic'` (see
+set to one of `'mongodb'` or `'mongomock'` (see
 [`ServerConfig.database_backend`][optimade.server.config.ServerConfig.database_backend]).
-Tests for the two "real" database backends, MongoDB and Elasticsearch, require a writable, temporary database to be accessible.
+Tests for the "real" database backend, MongoDB, require a writable, temporary database to be accessible.
 
-The easiest way to deploy these databases and run the tests is with Docker, as shown below.
+The easiest way to deploy this database and run the tests is with Docker, as shown below.
 [Docker installation instructions](https://docs.docker.com/engine/install/) will depend on your system; on Linux, the `docker` commands below may need to be prepended with `sudo`, depending on your distribution.
 These commands should be run from a local optimade-python-tools directory.
-
-The following command starts a local Elasticsearch v7 instance, runs the test suite, then stops and deletes the containers (required as the tests insert some data):
-
-```shell
-docker run -d --name elasticsearch_test -p 9200:9200 -p 9300:9300 -e "discovery.type=single-node" -e "xpack.security.enabled=false" elasticsearch:7.17.7 \
-&& sleep 20 \
-&& OPTIMADE_DATABASE_BACKEND="elastic" uv run pytest; \
-docker container stop elasticsearch_test; docker container rm elasticsearch_test
-```
 
 The following command starts a local MongoDB instance, runs the test suite, then stops and deletes the containers:
 

@@ -1,9 +1,9 @@
 # Integrate OPTIMADE with an existing web application
 
 The `optimade` package can be used to create a standalone web application that serves the OPTIMADE API based on a pre-configured MongoDB backend.
-In this document, we are going to use `optimade` differently and use it to add an OPTIMADE API implementation alongside an existing API that employs an Elasticsearch storage layer.
+In this document, we are going to use `optimade` differently and use it to add an OPTIMADE API implementation alongside an existing API that employs its own storage layer.
 
-Let's assume we already have a _FastAPI_ application that runs an unrelated web service, and that we use an Elasticsearch backend that contains all structure data, but not necessarily in a form that OPTIMADE expects.
+Let's assume we already have a _FastAPI_ application that runs an unrelated web service, and that we use a database backend that contains all structure data, but not necessarily in a form that OPTIMADE expects.
 
 ## Providing the `optimade` configuration
 
@@ -26,16 +26,16 @@ os.environ["OPTIMADE_CONFIG_FILE"] = str(Path(__file__).parent / "optimade_confi
 
 ## Customize the [`EntryCollection`][optimade.server.entry_collections.entry_collections.EntryCollection] implementation
 
-Let's assume that your Elasticsearch backend stores structure data in a different enough manner that you need to provide your own custom implementation.
+Let's assume that your backend stores structure data in a different enough manner that you need to provide your own custom implementation.
 The following code customizes the [`EntryCollection`][optimade.server.entry_collections.entry_collections.EntryCollection] class for structures, whilst keeping the default MongoDB-based implementation (using [`MongoCollection`][optimade.server.entry_collections.mongo.MongoCollection]) for all other entry types.
 
 ```python
 from optimade.server.routers import structures
 
-structures.structures_coll = MyElasticsearchStructureCollection()
+structures.structures_coll = MyStructureCollection()
 ```
 
-You can imagine that `MyElasticsearchStructureCollection` either sub-classes the default `optimade` Elasticsearch implementation ([`ElasticsearchCollection`][optimade.server.entry_collections.elasticsearch.ElasticCollection]) or sub-classes [`EntryCollection`][optimade.server.entry_collections.entry_collections.EntryCollection], depending on how deeply you need to customize the default `optimade` behavior.
+You can imagine that `MyStructureCollection` either sub-classes the default `optimade` MongoDB implementation ([`MongoCollection`][optimade.server.entry_collections.mongo.MongoCollection]) or sub-classes [`EntryCollection`][optimade.server.entry_collections.entry_collections.EntryCollection], depending on how deeply you need to customize the default `optimade` behavior.
 
 ## Mounting the OPTIMADE Python tools _FastAPI_ app into an existing _FastAPI_ app
 

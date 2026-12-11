@@ -7,10 +7,6 @@ from optimade.server.mappers import BaseResourceMapper
 CONFIG = ServerConfig()
 
 
-@pytest.mark.skipif(
-    CONFIG.database_backend.value not in ("mongomock", "mongodb"),
-    reason="Skipping mongo-related test when testing the elasticsearch backend.",
-)
 def test_disallowed_aliases():
     from optimade.server.entry_collections.mongo import MongoCollection
 

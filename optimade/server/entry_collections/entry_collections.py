@@ -52,16 +52,6 @@ def create_collection(
             config=config,
         )
 
-    if config.database_backend is SupportedBackend.ELASTIC:
-        from optimade.server.entry_collections.elasticsearch import ElasticCollection
-
-        return ElasticCollection(
-            name=name,
-            resource_cls=resource_cls,
-            resource_mapper=resource_mapper,
-            config=config,
-        )
-
     raise NotImplementedError(
         f"The database backend {config.database_backend!r} is not implemented"
     )

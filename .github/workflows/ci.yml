@@ -39,7 +39,7 @@ jobs:
 
     - name: Install dependencies
       run: |
-        uv sync --locked --extra server --group dev --extra elastic
+        uv sync --locked --extra server --group dev
 
     - name: Run pre-commit
       run: uv run pre-commit run --all-files || ( git status --short ; git diff ; exit 1 )
@@ -139,14 +139,6 @@ jobs:
           --health-retries 5
         ports:
         - 5432:5432
-      elasticsearch:
-        image: elasticsearch:7.17.7
-        ports:
-          - 9200:9200
-          - 9300:9300
-        env:
-          discovery.type: single-node
-          xpack.security.enabled: 'false'
 
 
     steps:
@@ -169,7 +161,7 @@ jobs:
       run: uv run pytest -rs -vvv --durations=10 --cov=./optimade/ --cov-report=xml tests/ --ignore tests/server
 
     - name: Install latest server dependencies
-      run: uv sync --locked --extra http-client --group dev --extra server --extra elastic
+      run: uv sync --locked --extra http-client --group dev --extra server
 
     - name: Run server tests (using `mongomock`)
       run: uv run pytest -rs -vvv --durations=10 --cov=./optimade/ --cov-report=xml --cov-append tests/server tests/filtertransformers
@@ -188,14 +180,6 @@ jobs:
       env:
         OPTIMADE_DATABASE_BACKEND: 'mongodb'
 
-    - name: Run server tests (using Elasticsearch)
-      run: |
-        .github/utils/wait_for_it.sh localhost:9200 -t 120
-        .github/utils/wait_for_it.sh localhost:9300 -t 120
-        uv run pytest -rs -vvv --cov=./optimade/ --cov-report=xml --cov-append tests/server tests/filtertransformers
-      env:
-        OPTIMADE_DATABASE_BACKEND: 'elastic'
-
     - name: Install adapter conversion dependencies
       run: uv sync --locked --all-extras --group dev
 
@@ -213,14 +197,6 @@ jobs:
       run: uv run pytest -rs --cov=./optimade/ --cov-report=xml:validator_cov.xml --cov-append tests/server/test_server_validation.py
       env:
         OPTIMADE_DATABASE_BACKEND: 'mongomock'
-
-    - name: Run tests for validator only to assess coverage (Elasticsearch)
-      if: matrix.python-version == '3.11'
-      run: uv run pytest -rs --cov=./optimade/ --cov-report=xml:validator_cov.xml --cov-append tests/server/test_server_validation.py
-      env:
-        OPTIMADE_DATABASE_BACKEND: 'elastic'
-        OPTIMADE_INSERT_TEST_DATA: false  # Must be specified as previous steps will have already inserted the test data
-        OPTIMADE_INSERT_FROM_JSONL: ''    # Must be specified as previous steps will have already inserted the test data
 
     - name: Run tests for validator only to assess coverage (MongoDB)
       if: matrix.python-version == '3.11'
