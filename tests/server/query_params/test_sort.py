@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 import pytest
 
 
@@ -160,3 +162,49 @@ def test_unknown_field_prefixed(get_good_response, structures):
     assert len(response["meta"]["warnings"]) == 1
     assert response["meta"]["warnings"][0]["detail"] == expected_detail
     assert response["meta"]["warnings"][0]["title"] == "FieldValueNotRecognized"
+
+
+SORT_PATTERN = r"^(-?[a-z_][a-z_0-9]*(,-?[a-z_][a-z_0-9]*)*)?$"
+
+
+@pytest.mark.parametrize(
+    "sort",
+    [
+        '"nelements"',
+        "NELEMENTS",
+        "--nelements",
+        "+nelements",
+        "-",
+        "nelements,",
+        "nelements,,id",
+        "nelements ",
+        "nelements,-",
+    ],
+)
+def test_malformed_sort(check_error_response, sort):
+    """Values that are not a comma-separated list of (optionally `-`-prefixed)
+    field names give 400 Bad Request, naming the parameter and the offending value."""
+    check_error_response(
+        request=f"/structures?sort={quote(sort, safe=',')}",
+        expected_status=400,
+        expected_title="Bad Request",
+        expected_detail=(
+            f"Invalid value {sort!r} for query parameter 'sort': "
+            f"String should match pattern '{SORT_PATTERN}'"
+        ),
+    )
+
+
+def test_multiple_fields(get_good_response, structures):
+    """Several sort fields, ascending and descending, are still accepted."""
+    limit = 5
+    request = f"/structures?sort=-nelements,id&page_limit={limit}"
+    expected_nelements = sorted([doc["nelements"] for doc in structures], reverse=True)[
+        :limit
+    ]
+
+    response = get_good_response(request)
+    nelements_list = [
+        struct.get("attributes", {}).get("nelements") for struct in response["data"]
+    ]
+    assert nelements_list == expected_nelements

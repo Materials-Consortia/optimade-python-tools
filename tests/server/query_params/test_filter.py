@@ -75,6 +75,40 @@ def test_page_limit_max(check_error_response):
     )
 
 
+@pytest.mark.parametrize("server", ["regular", "index"])
+def test_invalid_query_parameter_value(check_error_response, server):
+    """A query parameter that fails validation is a client error: 400, not 500."""
+    endpoint = "structures" if server == "regular" else "links"
+    check_error_response(
+        f"/{endpoint}?page_limit=-1",
+        expected_status=400,
+        expected_title="Bad Request",
+        expected_detail="Invalid value '-1' for query parameter 'page_limit': Input should be greater than or equal to 0",
+        server=server,
+    )
+
+
+def test_invalid_query_parameter_values_reported_separately(client):
+    """Every invalid query parameter gets its own error object, which names the
+    parameter in `source` and does not leak server internals."""
+    response = client.get("/structures?page_limit=-1&page_offset=x")
+    assert response.status_code == 400, response.json()
+
+    errors = response.json()["errors"]
+    assert [error["source"]["parameter"] for error in errors] == [
+        "page_limit",
+        "page_offset",
+    ]
+    for error in errors:
+        assert error["status"] == "400"
+        assert error["title"] == "Bad Request"
+        assert "File " not in error["detail"]
+    assert errors[1]["detail"] == (
+        "Invalid value 'x' for query parameter 'page_offset': "
+        "Input should be a valid integer, unable to parse string as an integer"
+    )
+
+
 def test_value_list_operator(check_error_response):
     request = "/structures?filter=dimension_types HAS < 1"
     if CONFIG.database_backend == SupportedBackend.ELASTIC:

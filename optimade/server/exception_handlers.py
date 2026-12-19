@@ -100,8 +100,10 @@ def request_validation_exception_handler(
 ) -> JSONAPIResponse:
     """Handle a request validation error from FastAPI
 
-    `RequestValidationError` is a specialization of a general pydantic `ValidationError`.
-    Pass-through directly to [`general_exception()`][optimade.server.exception_handlers.general_exception].
+    `RequestValidationError` is raised when the request does not match what the
+    endpoint accepts, e.g., a query parameter value of the wrong type or format.
+    This is a client error, so a `400 Bad Request` is returned, with one error
+    object per invalid value.
 
     Parameters:
         request: The HTTP request resulting in the exception being raised.
@@ -111,7 +113,26 @@ def request_validation_exception_handler(
         A JSON HTTP response through [`general_exception()`][optimade.server.exception_handlers.general_exception].
 
     """
-    return general_exception(request, exc)
+    errors = []
+    for error in exc.errors():
+        location = error.get("loc", ())
+        extra = {}
+        if len(location) == 2 and location[0] == "query":
+            name = location[1]
+            extra["source"] = ErrorSource(parameter=str(name))
+            what = f"query parameter {name!r}"
+        else:
+            what = "/".join(str(part) for part in location) or "the request"
+        if error.get("type") == "missing":
+            detail = f"Missing value for {what}"
+        else:
+            detail = (
+                f"Invalid value {error.get('input')!r} for {what}: {error.get('msg')}"
+            )
+        errors.append(
+            OptimadeError(detail=detail, status="400", title="Bad Request", **extra)
+        )
+    return general_exception(request, exc, status_code=400, errors=errors or None)
 
 
 def validation_exception_handler(
