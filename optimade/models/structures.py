@@ -161,7 +161,7 @@ Elements denoting vacancies MUST have masses equal to 0.""",
         OptimadeField(
             description="""Can be any valid Unicode string, and SHOULD contain (if specified) the name of the species that is used internally in the source database.
 
-Note: With regards to "source database", we refer to the immediate source being queried via the OPTIMADE API implementation.""",
+Note: With regard to "source database", we refer to the immediate source being queried via the OPTIMADE API implementation.""",
             support=SupportLevel.OPTIONAL,
             queryable=SupportLevel.OPTIONAL,
         ),
@@ -243,9 +243,9 @@ class Assembly(BaseModel):
     """A description of groups of sites that are statistically correlated.
 
     - **Examples** (for each entry of the assemblies list):
-        - `{"sites_in_groups": [[0], [1]], "group_probabilities: [0.3, 0.7]}`: the first site and the second site never occur at the same time in the unit cell.
+        - `{"sites_in_groups": [[0], [1]], "group_probabilities": [0.3, 0.7]}`: the first site and the second site never occur at the same time in the unit cell.
           Statistically, 30 % of the times the first site is present, while 70 % of the times the second site is present.
-        - `{"sites_in_groups": [[1,2], [3]], "group_probabilities: [0.3, 0.7]}`: the second and third site are either present together or not present; they form the first group of atoms for this assembly.
+        - `{"sites_in_groups": [[1,2], [3]], "group_probabilities": [0.3, 0.7]}`: the second and third sites are either present together or not present; they form the first group of atoms for this assembly.
           The second group is formed by the fourth site. Sites of the first group (the second and the third) are never present at the same time as the fourth site.
           30 % of times sites 1 and 2 are present (and site 3 is absent); 70 % of times site 3 is present (and sites 1 and 2 are absent).
 
@@ -516,8 +516,8 @@ The proportion number MUST be omitted if it is 1.
             min_length=3,
             max_length=3,
             title="Dimension Types",
-            description="""List of three integers.
-For each of the three directions indicated by the three lattice vectors (see property `lattice_vectors`), this list indicates if the direction is periodic (value `1`) or non-periodic (value `0`).
+            description="""List of three integers describing the periodicity of the boundaries of the unit cell.
+For each direction indicated by the three `lattice_vectors`, this list indicates if the direction is periodic (value `1`) or non-periodic (value `0`).
 Note: the elements in this list each refer to the direction of the corresponding entry in `lattice_vectors` and *not* the Cartesian x, y, z directions.
 
 - **Type**: list of integers.
@@ -529,10 +529,10 @@ Note: the elements in this list each refer to the direction of the corresponding
     - Each integer element MUST assume only the value 0 or 1.
 
 - **Examples**:
-    - For a molecule: `[0, 0, 0]`
-    - For a wire along the direction specified by the third lattice vector: `[0, 0, 1]`
-    - For a 2D surface/slab, periodic on the plane defined by the first and third lattice vectors: `[1, 0, 1]`
-    - For a bulk 3D system: `[1, 1, 1]`""",
+    - A nonperiodic structure, for example, for a single molecule: `[0, 0, 0]`
+    - A unit cell that is periodic in the direction of the third lattice vector, for example for a carbon nanotube: `[0, 0, 1]`
+    - For a 2D surface/slab, with a unit cell that is periodic in the direction of the first and third lattice vectors: `[1, 0, 1]`
+    - For a bulk 3D system with a unit cell that is periodic in all directions: `[1, 1, 1]`""",
             support=SupportLevel.SHOULD,
             queryable=SupportLevel.OPTIONAL,
         ),
@@ -918,7 +918,7 @@ Species can represent pure chemical elements, virtual-crystal atoms representing
 
         - **original_name**: OPTIONAL. Can be any valid Unicode string, and SHOULD contain (if specified) the name of the species that is used internally in the source database.
 
-          Note: With regards to "source database", we refer to the immediate source being queried via the OPTIMADE API implementation.
+          Note: With regard to "source database", we refer to the immediate source being queried via the OPTIMADE API implementation.
 
           The main use of this field is for source databases that use species names, containing characters that are not allowed (see description of the list property `species_at_sites`).
 
@@ -959,7 +959,7 @@ The properties of the species are found in the property `species`.
 
 - **Examples**:
     - `["Ti","O2"]` indicates that the first site is hosting a species labeled `"Ti"` and the second a species labeled `"O2"`.
-    - `["Ac", "Ac", "Ag", "Ir"]` indicating the first two sites contains the `"Ac"` species, while the third and fourth sites contain the `"Ag"` and `"Ir"` species, respectively.""",
+    - `["Ac", "Ac", "Ag", "Ir"]` indicates that the first two sites contain the `"Ac"` species, while the third and fourth sites contain the `"Ag"` and `"Ir"` species, respectively.""",
             support=SupportLevel.SHOULD,
             queryable=SupportLevel.OPTIONAL,
         ),
@@ -996,9 +996,9 @@ The properties of the species are found in the property `species`.
     - A site MUST NOT appear in more than one group.
 
 - **Examples** (for each entry of the assemblies list):
-    - `{"sites_in_groups": [[0], [1]], "group_probabilities: [0.3, 0.7]}`: the first site and the second site never occur at the same time in the unit cell.
+    - `{"sites_in_groups": [[0], [1]], "group_probabilities": [0.3, 0.7]}`: the first site and the second site never occur at the same time in the unit cell.
         Statistically, 30 % of the times the first site is present, while 70 % of the times the second site is present.
-    - `{"sites_in_groups": [[1,2], [3]], "group_probabilities: [0.3, 0.7]}`: the second and third site are either present together or not present; they form the first group of atoms for this assembly.
+    - `{"sites_in_groups": [[1,2], [3]], "group_probabilities": [0.3, 0.7]}`: the second and third sites are either present together or not present; they form the first group of atoms for this assembly.
         The second group is formed by the fourth site.
         Sites of the first group (the second and the third) are never present at the same time as the fourth site.
         30 % of times sites 1 and 2 are present (and site 3 is absent); 70 % of times site 3 is present (and sites 1 and 2 are absent).
@@ -1006,7 +1006,7 @@ The properties of the species are found in the property `species`.
 - **Notes**:
     - Assemblies are essential to represent, for instance, the situation where an atom can statistically occupy two different positions (sites).
 
-    - By defining groups, it is possible to represent, e.g., the case where a functional molecule (and not just one atom) is either present or absent (or the case where it it is present in two conformations)
+    - By defining groups, it is possible to represent, e.g., the case where a functional molecule (and not just one atom) is either present or absent (or the case where it is present in two conformations).
 
     - Considerations on virtual alloys and on vacancies: In the special case of a virtual alloy, these specifications allow two different, equivalent ways of specifying them.
         For instance, for a site at the origin with 30 % probability of being occupied by Si, 50 % probability of being occupied by Ge, and 20 % of being a vacancy, the following two representations are possible:

@@ -37,7 +37,7 @@ class IndexRelationship(BaseModel):
     data: Annotated[
         RelatedLinksResource | None,
         StrictField(
-            description="""[JSON API resource linkage](http://jsonapi.org/format/1.0/#document-links).
+            description="""[JSON:API resource linkage](http://jsonapi.org/format/1.1/#document-links).
 It MUST be either `null` or contain a single Links identifier object with the fields `id` and `type`""",
         ),
     ]
