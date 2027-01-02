@@ -40,7 +40,7 @@ class ErrorResponse(Response):
     errors: Annotated[
         list[OptimadeError],
         StrictField(
-            description="A list of OPTIMADE-specific JSON API error objects, where the field detail MUST be present.",
+            description="A list of OPTIMADE-specific JSON:API error objects, where the field detail MUST be present.",
             uniqueItems=True,
         ),
     ]

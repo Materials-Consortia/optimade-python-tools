@@ -83,7 +83,7 @@ class EntryResourceAttributes(Attributes):
     immutable_id: Annotated[
         str | None,
         OptimadeField(
-            description="""The entry's immutable ID (e.g., an UUID). This is important for databases having preferred IDs that point to "the latest version" of a record, but still offer access to older variants. This ID maps to the version-specific record, in case it changes in the future.
+            description="""The entry's immutable ID (e.g., a UUID). This is important for databases having preferred IDs that point to "the latest version" of a record, but still offer access to older variants. This ID maps to the version-specific record, in case it changes in the future.
 
 - **Type**: string.
 
@@ -178,15 +178,16 @@ class EntryResource(Resource):
         EntryResourceAttributes,
         StrictField(
             description="""A dictionary, containing key-value pairs representing the entry's properties, except for `type` and `id`.
-Database-provider-specific properties need to include the database-provider-specific prefix (see section on Database-Provider-Specific Namespace Prefixes).""",
+Database-provider-specific and definition-provider-specific properties MUST include the corresponding prefix (see section Namespace Prefixes).""",
         ),
     ]
 
     relationships: Annotated[
         EntryRelationships | None,
         StrictField(
-            description="""A dictionary containing references to other entries according to the description in section Relationships encoded as [JSON API Relationships](https://jsonapi.org/format/1.0/#document-resource-object-relationships).
-The OPTIONAL human-readable description of the relationship MAY be provided in the `description` field inside the `meta` dictionary of the JSON API resource identifier object.""",
+            description="""A dictionary containing references to other entries according to the description in section Relationships encoded as [JSON:API Relationships](https://jsonapi.org/format/1.1/#document-resource-object-relationships).
+The OPTIONAL human-readable description of the relationship MAY be provided in the `description` field inside the `meta` dictionary of the JSON:API resource identifier object.
+All relationships to entries of the same entry type MUST be grouped into the same JSON:API relationship object and placed in the relationships dictionary with the entry type name as key (e.g., `structures`).""",
         ),
     ] = None
 

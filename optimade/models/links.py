@@ -49,14 +49,14 @@ class LinksResourceAttributes(Attributes):
     base_url: Annotated[
         JsonLinkType | None,
         StrictField(
-            description="JSON API links object, pointing to the base URL for this implementation",
+            description="JSON API link, pointing to the base URL for this implementation",
         ),
     ]
 
     homepage: Annotated[
         JsonLinkType | None,
         StrictField(
-            description="JSON API links object, pointing to a homepage URL for this implementation",
+            description="JSON API link, pointing to a homepage URL for this implementation",
         ),
     ]
 

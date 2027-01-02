@@ -168,7 +168,7 @@ class Warnings(OptimadeError):
 
     From the specification:
 
-    A warning resource object is defined similarly to a JSON API error object, but MUST also include the field type, which MUST have the value "warning".
+    A warning resource object is defined similarly to a JSON:API error object, but MUST also include the field type, which MUST have the value "warning".
     The field detail MUST be present and SHOULD contain a non-critical message, e.g., reporting unrecognized search attributes or deprecated features.
 
     Note: Must be named "Warnings", since "Warning" is a built-in Python class.
@@ -228,9 +228,9 @@ class Provider(BaseModel):
     homepage: Annotated[
         jsonapi.JsonLinkType | None,
         StrictField(
-            description="a [JSON API links object](http://jsonapi.org/format/1.0#document-links) "
+            description="a [JSON API link](http://jsonapi.org/format/1.1/#document-links) "
             "pointing to homepage of the database provider, either "
-            "directly as a string, or as a link object.",
+            "directly as a string, or as an object.",
         ),
     ] = None
 
@@ -258,14 +258,14 @@ class Implementation(BaseModel):
     homepage: Annotated[
         jsonapi.JsonLinkType | None,
         StrictField(
-            description="A [JSON API links object](http://jsonapi.org/format/1.0/#document-links) pointing to the homepage of the implementation.",
+            description="A [JSON API link](http://jsonapi.org/format/1.1/#document-links) pointing to the homepage of the implementation.",
         ),
     ] = None
 
     source_url: Annotated[
         jsonapi.JsonLinkType | None,
         StrictField(
-            description="A [JSON API links object](http://jsonapi.org/format/1.0/#document-links) pointing to the implementation source, either downloadable archive or version control system.",
+            description="A [JSON API link](http://jsonapi.org/format/1.1/#document-links) pointing to the implementation source, either downloadable archive or version control system.",
         ),
     ] = None
 
@@ -279,15 +279,15 @@ class Implementation(BaseModel):
     issue_tracker: Annotated[
         jsonapi.JsonLinkType | None,
         StrictField(
-            description="A [JSON API links object](http://jsonapi.org/format/1.0/#document-links) pointing to the implementation's issue tracker.",
+            description="A [JSON API link](http://jsonapi.org/format/1.1/#document-links) pointing to the implementation's issue tracker.",
         ),
     ] = None
 
 
 class ResponseMeta(jsonapi.Meta):
     """
-    A [JSON API meta member](https://jsonapi.org/format/1.0#document-meta)
-    that contains JSON API meta objects of non-standard
+    A [JSON:API meta member](https://jsonapi.org/format/1.1/#document-meta)
+    that contains JSON:API meta objects of non-standard
     meta-information.
 
     OPTIONAL additional information global to the query that is not
@@ -321,10 +321,12 @@ Examples: `1.0.0`, `1.0.0-rc.2`.""",
         jsonapi.JsonLinkType | None,
         StrictField(
             alias="schema",
-            description="""A [JSON API links object](http://jsonapi.org/format/1.0/#document-links) that points to a schema for the response.
+            description="""A [JSON:API links object](http://jsonapi.org/format/1.1/#document-links) that points to a schema for the response.
 If it is a string, or a dictionary containing no `meta` field, the provided URL MUST point at an [OpenAPI](https://swagger.io/specification/) schema.
-It is possible that future versions of this specification allows for alternative schema types.
-Hence, if the `meta` field of the JSON API links object is provided and contains a field `schema_type` that is not equal to the string `OpenAPI` the client MUST not handle failures to parse the schema or to validate the response against the schema as errors.""",
+It is possible that future versions of this specification allow for alternative schema types.
+Hence, if the `meta` field of the JSON:API links object is provided and contains a field `schema_type` that is not equal to the string `OpenAPI` the client MUST NOT handle failures to parse the schema or to validate the response against the schema as errors.
+
+**Note**: The `schema` field was previously RECOMMENDED in all responses, but is now demoted to being OPTIONAL since there now is a standard way of specifying a response schema in JSON:API through the `describedby` subfield of the top-level `links` field.""",
         ),
     ] = None
 
@@ -385,9 +387,9 @@ Implementations are suggested to provide consistent handling of request overload
         list[Warnings] | None,
         StrictField(
             description="""A list of warning resource objects representing non-critical errors or warnings.
-A warning resource object is defined similarly to a [JSON API error object](http://jsonapi.org/format/1.0/#error-objects), but MUST also include the field `type`, which MUST have the value `"warning"`.
+A warning resource object is defined similarly to a [JSON:API error object](http://jsonapi.org/format/1.1/#error-objects), but MUST also include the field `type`, which MUST have the value `"warning"`.
 The field `detail` MUST be present and SHOULD contain a non-critical message, e.g., reporting unrecognized search attributes or deprecated features.
-The field `status`, representing a HTTP response status code, MUST NOT be present for a warning resource object.
+The field `status`, representing an HTTP response status code, MUST NOT be present for a warning resource object.
 This is an exclusive field for error resource objects.""",
             uniqueItems=True,
         ),
